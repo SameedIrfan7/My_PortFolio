@@ -5,6 +5,8 @@ import sakura from "../assets/sakura.mp3";
 import { soundoff, soundon } from "../assets/icons";
 import { Bird } from "../models";
 import PixelPortrait from "../components/PixelPortrait";
+import useLightweightMode from "../hooks/useLightweightMode";
+import portraitUrl from "../assets/images/personal/sameed_portrait_cutout.png";
 
 const FULL_NAME = "SAMEED IRFAN";
 
@@ -58,6 +60,7 @@ const PHRASES = [
 
 // ─── Main Home Component ──────────────────────────────────────────────────────
 const Home = () => {
+  const lightweight = useLightweightMode();
   const audioRef = useRef(new Audio(sakura));
   audioRef.current.volume = 0.4;
   audioRef.current.loop = true;
@@ -110,7 +113,7 @@ const Home = () => {
   }, []);
 
   // ── Name Typewriter with Font Cycling ──
-  const [nameText, setNameText] = useState("");
+  const [nameText, setNameText] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? FULL_NAME : "");
 
   // Music playback
   useEffect(() => {
@@ -124,6 +127,7 @@ const Home = () => {
 
   // Subtitle phrase cycling with fade
   useEffect(() => {
+    if (lightweight) return undefined;
     const interval = setInterval(() => {
       setFade(false);
       setTimeout(() => {
@@ -132,10 +136,14 @@ const Home = () => {
       }, 400);
     }, 3200);
     return () => clearInterval(interval);
-  }, []);
+  }, [lightweight]);
 
   // Type the name once, then leave it fully visible.
   useEffect(() => {
+    if (lightweight) {
+      setNameText(FULL_NAME);
+      return undefined;
+    }
     if (nameText.length >= FULL_NAME.length) return undefined;
 
     const timeout = setTimeout(() => {
@@ -143,7 +151,7 @@ const Home = () => {
     }, 90);
 
     return () => clearTimeout(timeout);
-  }, [nameText]);
+  }, [nameText, lightweight]);
 
   // Split name text between Line 1 ("SAMEED") and Line 2 ("IRFAN")
   const line1 = nameText.slice(0, 6);
@@ -154,7 +162,7 @@ const Home = () => {
       {/* ── Three.js Canvas with StarField & Flying Phoenix Bird ── */}
       {/* Bird Canvas constrained to left 55% so it doesn't intrude on photo panel */}
       <div className="absolute inset-0 w-full h-full" style={{ zIndex: 0 }}>
-        <Canvas
+        {!lightweight && <Canvas
           className="w-full h-full"
           camera={{ position: [0, 0, 5], fov: 60, near: 0.1, far: 1000 }}
           style={{ background: "#181818" }}
@@ -174,7 +182,7 @@ const Home = () => {
               maxX={6}
             />
           </Suspense>
-        </Canvas>
+        </Canvas>}
       </div>
 
       {/* ── Charcoal & Signal Red radial glow background ── */}
@@ -187,7 +195,7 @@ const Home = () => {
       />
 
       {/* ── Hero Content Overlay ── */}
-      <div className="relative z-10 flex min-h-screen items-center px-6 py-20 xl:absolute xl:inset-0 xl:px-16 xl:py-0 2xl:px-24">
+      <div className="relative z-10 flex min-h-screen items-center px-6 pt-24 pb-36 xl:px-16 xl:pt-24 xl:pb-36 2xl:px-24">
         <div className="w-full max-w-7xl mx-auto flex flex-col xl:flex-row items-center justify-between gap-6 xl:gap-10">
 
           {/* ── LEFT SIDE — Unanim.studio Swiss Grid & Dynamic Typography ── */}
@@ -212,19 +220,20 @@ const Home = () => {
             </span>
 
             {/* Name types once and stays visible. */}
-            <div className="leading-none select-none min-h-[140px] xl:min-h-[190px] flex flex-col justify-center">
+            <h1 className="sr-only">Sameed Irfan</h1>
+            <div aria-hidden="true" className="leading-none select-none min-h-[140px] xl:min-h-[190px] flex flex-col justify-center">
               <div className="flex items-center">
-                <h1 className="text-6xl sm:text-7xl xl:text-9xl font-black text-white block" style={{ lineHeight: 0.95, letterSpacing: "-0.02em" }}>
+                <div className="text-6xl sm:text-7xl xl:text-9xl font-black text-white block" style={{ lineHeight: 0.95, letterSpacing: "-0.02em" }}>
                   {line1 || "\u00A0"}
-                </h1>
+                </div>
                 {nameText.length <= 6 && (
                   <span className="hero-name-caret" aria-hidden="true" />
                 )}
               </div>
               <div className="flex items-center">
-                <h1 className="text-6xl sm:text-7xl xl:text-9xl font-black block bg-gradient-to-r from-white via-[#C0C0C0] to-[#E10600] bg-clip-text text-transparent" style={{ lineHeight: 0.95, letterSpacing: "-0.02em" }}>
+                <div className="text-6xl sm:text-7xl xl:text-9xl font-black block bg-gradient-to-r from-white via-[#C0C0C0] to-[#E10600] bg-clip-text text-transparent" style={{ lineHeight: 0.95, letterSpacing: "-0.02em" }}>
                   {line2 || (nameText.length <= 6 ? "" : "\u00A0")}
-                </h1>
+                </div>
                 {nameText.length > 6 && nameText.length < FULL_NAME.length && (
                   <span className="hero-name-caret" aria-hidden="true" />
                 )}
@@ -232,7 +241,7 @@ const Home = () => {
             </div>
 
             <div className="flex w-full justify-center xl:hidden">
-              {isCompactLayout && <PixelPortrait compact />}
+              {lightweight ? <img src={portraitUrl} alt="Sameed Irfan" className="max-h-72 object-contain" /> : isCompactLayout && <PixelPortrait compact />}
             </div>
 
             {/* Subtitle Typewriter */}
@@ -247,10 +256,6 @@ const Home = () => {
             <div className="flex flex-wrap items-center gap-4 mt-2">
               <a
                 href="#projects"
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
-                }}
                 className="autopilot-btn-primary group"
               >
                 <span>Explore My Work</span>
@@ -262,10 +267,6 @@ const Home = () => {
               </a>
               <a
                 href="#contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
-                }}
                 className="autopilot-btn group"
               >
                 <span>Let&apos;s Connect</span>
@@ -281,7 +282,7 @@ const Home = () => {
 
           {/* ── RIGHT SIDE — Pixel Portrait Assembly Animation ── */}
           <div className="hidden xl:flex flex-shrink-0 items-center justify-center">
-            {!isCompactLayout && <PixelPortrait />}
+            {lightweight ? <img src={portraitUrl} alt="Sameed Irfan" className="max-h-[480px] object-contain" /> : !isCompactLayout && <PixelPortrait />}
           </div>
         </div>
       </div>
@@ -313,10 +314,6 @@ const Home = () => {
       {/* ── Scroll Indicator — bottom center in Signal Red & Moonlit Silver ── */}
       <a
         href="#about"
-        onClick={(e) => {
-          e.preventDefault();
-          document.getElementById("about")?.scrollIntoView({ behavior: "smooth" });
-        }}
         className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1 cursor-pointer group"
         aria-label="Scroll to About section"
       >

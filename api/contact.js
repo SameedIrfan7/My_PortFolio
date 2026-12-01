@@ -17,7 +17,15 @@ function normalizeHost(value) {
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
     return respond(res, 405, { error: "Method not allowed." });
+  }
+
+  if (!req.headers["content-type"]?.toLowerCase().startsWith("application/json")) {
+    return respond(res, 415, { error: "Send the form as JSON." });
+  }
+  if (Number(req.headers["content-length"]) > 8000) {
+    return respond(res, 413, { error: "Message is too large." });
   }
 
   const allowedHosts = [
@@ -75,6 +83,7 @@ export default async function handler(req, res) {
   try {
     const verificationResponse = await fetch(TURNSTILE_ENDPOINT, {
       method: "POST",
+      signal: AbortSignal.timeout(8000),
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
         secret: TURNSTILE_SECRET_KEY,
@@ -96,6 +105,7 @@ export default async function handler(req, res) {
 
     const emailResponse = await fetch(EMAILJS_ENDPOINT, {
       method: "POST",
+      signal: AbortSignal.timeout(8000),
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         service_id: EMAILJS_SERVICE_ID,

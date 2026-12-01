@@ -4,8 +4,10 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { Fox } from "../models";
 import useAlert from "../hooks/useAlert";
 import { Alert, Loader } from "../components";
+import useLightweightMode from "../hooks/useLightweightMode";
 
 const Contact = () => {
+  const lightweight = useLightweightMode();
   const turnstileRef = useRef(null);
   const turnstileWidgetId = useRef(null);
   const [form, setForm] = useState({ name: "", email: "", message: "" });
@@ -64,6 +66,13 @@ const Contact = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!siteKey) {
+      const subject = encodeURIComponent(`Portfolio enquiry from ${form.name.trim()}`);
+      const body = encodeURIComponent(`${form.message.trim()}\n\nFrom: ${form.name.trim()}\nReply to: ${form.email.trim()}`);
+      window.location.href = `mailto:sameedirfan7@gmail.com?subject=${subject}&body=${body}`;
+      showAlert({ show: true, text: 'Your email app will open with this message. Review it and press Send there.', type: 'success' });
+      return;
+    }
     if (!siteKey || !turnstileToken) {
       showAlert({
         show: true,
@@ -201,8 +210,8 @@ const Contact = () => {
 
           <div ref={turnstileRef} />
           {!siteKey && (
-            <p className="text-sm text-[#E10600]" role="alert">
-              Message verification is not configured yet.
+            <p className="text-sm text-[#a0a0a0]">
+              Opens your email app with your message ready to send.
             </p>
           )}
 
@@ -213,7 +222,7 @@ const Contact = () => {
             onFocus={handleFocus}
             onBlur={handleBlur}
           >
-            {loading ? "Sending..." : "Submit Message"}
+            {loading ? "Sending..." : siteKey ? "Submit Message" : "Continue in email app ↗"}
           </button>
         </form>
 
@@ -234,7 +243,7 @@ const Contact = () => {
         </div>
       </div>
 
-      <div className='lg:w-1/2 w-full lg:h-auto md:h-[550px] h-[350px]'>
+      {!lightweight && <div className='lg:w-1/2 w-full lg:h-auto md:h-[550px] h-[350px]'>
         <Canvas
           camera={{
             position: [0, 0, 5],
@@ -262,7 +271,7 @@ const Contact = () => {
             />
           </Suspense>
         </Canvas>
-      </div>
+      </div>}
     </section>
   );
 };

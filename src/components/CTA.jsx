@@ -1,5 +1,3 @@
-import { Link } from "react-router-dom";
-
 const CTA = () => {
   return (
     <section className="cta p-8 rounded-2xl autopilot-card border border-white/10 my-8">
@@ -15,10 +13,6 @@ const CTA = () => {
       </div>
       <a
         href="#contact"
-        onClick={(e) => {
-          e.preventDefault();
-          document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
-        }}
         className="autopilot-btn-primary group shrink-0"
       >
         <span>Let&apos;s Connect</span>
