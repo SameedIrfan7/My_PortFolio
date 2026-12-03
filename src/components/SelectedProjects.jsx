@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { projects } from "../constants";
 import "./ProjectRail.css";
 
-function ProjectPanel({ project, index, style }) {
+function ProjectPanel({ project, index }) {
   const specificRepo = project.github && project.github !== 'https://github.com/SameedIrfan7';
-  return <article className="work-panel project-orbit-card" style={style} onPointerMove={event => {
+  return <article className="work-panel project-orbit-card" onPointerMove={event => {
     if (window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches) return;
     const box = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - box.left) / box.width - .5;
@@ -35,30 +35,19 @@ function ProjectPanel({ project, index, style }) {
 
 export default function SelectedProjects() {
   const [filter, setFilter] = useState('All');
-  const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
-  const [dragRotation, setDragRotation] = useState(0);
   const [dragging, setDragging] = useState(false);
   const dragStart = useRef(null);
-  useEffect(() => {
-    const updateViewportWidth = () => setViewportWidth(window.innerWidth);
-    window.addEventListener('resize', updateViewportWidth);
-    return () => window.removeEventListener('resize', updateViewportWidth);
-  }, []);
 
   const visible = projects.filter(project => filter === 'All'
     || (filter === 'Live apps' ? project.isLive
       : filter === 'Data & operations' ? ['Enterprise Ops', 'Distributed Data'].includes(project.badge)
         : ['Live AI Web App', 'ML & IoT', 'AI Automation', 'Edge-AI & PWA'].includes(project.badge)));
-  const cardWidth = Math.min(420, viewportWidth * .82);
-  const orbitRadius = visible.length > 2
-    ? Math.round(cardWidth / (2 * Math.tan(Math.PI / visible.length)))
-    : visible.length === 2 ? Math.round(cardWidth * .85) : 0;
   const startDrag = event => {
     if (window.innerWidth <= 760
-      || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      || event.pointerType === 'touch'
       || event.button !== 0
       || event.target.closest('a,button,summary')) return;
-    dragStart.current = { x: event.clientX, rotation: dragRotation };
+    dragStart.current = { x: event.clientX, scrollLeft: event.currentTarget.scrollLeft };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
   const moveDrag = event => {
@@ -67,7 +56,7 @@ export default function SelectedProjects() {
     if (Math.abs(distance) < 5) return;
     event.preventDefault();
     setDragging(true);
-    setDragRotation(dragStart.current.rotation + distance * .45);
+    event.currentTarget.scrollLeft = dragStart.current.scrollLeft - distance;
   };
   const endDrag = () => {
     dragStart.current = null;
@@ -80,23 +69,19 @@ export default function SelectedProjects() {
     <div
       className={`project-orbit-stage${dragging ? ' is-dragging' : ''}`}
       role="region"
-      aria-label="Selected projects. Swipe or drag to rotate the gallery."
+      aria-label="Selected projects. Swipe or drag horizontally to browse."
       onPointerDown={startDrag}
       onPointerMove={moveDrag}
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
     >
-      <div className="project-orbit-drag" style={{ '--drag-rotation': `${dragRotation}deg` }}>
-      <div key={filter} className={`project-orbit-ring${visible.length < 2 ? ' is-static' : ''}`}>
+      <div className="project-orbit-drag">
+      <div key={filter} className="project-orbit-ring">
         {visible.map((project, index) => (
           <ProjectPanel
             key={project.name}
             project={project}
             index={index}
-            style={{
-              '--orbit-angle': `${index * 360 / visible.length}deg`,
-              '--orbit-radius': `${orbitRadius}px`,
-            }}
           />
         ))}
       </div>
