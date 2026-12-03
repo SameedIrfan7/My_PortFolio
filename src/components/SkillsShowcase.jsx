@@ -11,6 +11,16 @@ const allTools = [...skills,
 
 export default function SkillsShowcase() {
   const press = useRef(null);
+  const rail = useRef(null);
+  const move = direction => {
+    const panel = rail.current?.querySelector('.skill-cell');
+    if (!panel) return;
+    const gap = Number.parseFloat(getComputedStyle(rail.current).columnGap) || 0;
+    rail.current.scrollBy({
+      left: direction * (panel.getBoundingClientRect().width + gap),
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
+  };
   const activate = event => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -24,7 +34,28 @@ export default function SkillsShowcase() {
       { transform: 'translate(-50%, -50%) scale(1.2)', opacity: 0 },
     ], { duration: 650, easing: 'cubic-bezier(.16,1,.3,1)' });
   };
-  return <div className="skills-showcase">
+  return <>
+    <div className="skills-gallery-controls">
+      <p>Explore the toolkit</p>
+      <div>
+        <button type="button" onClick={() => move(-1)} aria-label="Previous technologies">←</button>
+        <button type="button" onClick={() => move(1)} aria-label="Next technologies">→</button>
+      </div>
+    </div>
+    <div
+      className="skills-showcase"
+      ref={rail}
+      role="region"
+      aria-label="Technology stack gallery"
+      tabIndex={0}
+      onKeyDown={event => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          move(event.key === 'ArrowLeft' ? -1 : 1);
+        }
+      }}
+    >
     {allTools.map((skill) => <div className="skill-cell" key={skill.name}
       onPointerDown={event => { press.current = { x: event.clientX, y: event.clientY, id: event.pointerId }; }}
       onPointerEnter={event => { if (event.pointerType === 'mouse') activate(event); }}
@@ -39,5 +70,6 @@ export default function SkillsShowcase() {
       <span>{skill.name}</span>
       <small>{skill.type}</small>
     </div>)}
-  </div>;
+    </div>
+  </>;
 }

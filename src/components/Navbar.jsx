@@ -1,13 +1,5 @@
-import { useState, useEffect } from "react";
 import MorphMenu from "./MorphMenu";
 import SiLogo from "../assets/images/SiLogo";
-
-const navItems = [
-  { name: "Home", targetId: "home" },
-  { name: "About", targetId: "about" },
-  { name: "Projects", targetId: "projects" },
-  { name: "Contact", targetId: "contact" },
-];
 
 const LinkedInIcon = () => (
   <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current">
@@ -15,44 +7,17 @@ const LinkedInIcon = () => (
   </svg>
 );
 
-const Navbar = () => {
-
-  const [activeSection, setActiveSection] = useState("home");
-
-
-
-  // Track active section on scroll
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollPos = window.scrollY + 220;
-      const sections = ["contact", "projects", "about", "home"];
-      for (const section of sections) {
-        const el = document.getElementById(section);
-        if (el && el.getBoundingClientRect().top + window.scrollY <= scrollPos) {
-          setActiveSection(section);
-          break;
-        }
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  return (
+const Navbar = () => (
     <header
-      className="fixed top-0 w-full z-50 transition-all duration-300"
+      className="fixed left-1/2 top-3 z-50 w-[calc(100%-1.5rem)] max-w-6xl -translate-x-1/2 rounded-full border border-white/15 shadow-lg shadow-black/20 transition-all duration-300"
       style={{
-        background: "rgba(24, 24, 24, 0.92)",
-        backdropFilter: "blur(14px)",
-        WebkitBackdropFilter: "blur(14px)",
-        borderBottom: "1px solid rgba(192, 192, 192, 0.12)",
+        background: "rgba(24, 24, 24, 0.62)",
+        backdropFilter: "blur(18px)",
+        WebkitBackdropFilter: "blur(18px)",
       }}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
+      <div className="mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex h-14 items-center justify-between">
           <a
             href="#home"
             className="flex items-center shrink-0 focus:outline-none cursor-pointer"
@@ -61,32 +26,7 @@ const Navbar = () => {
             <SiLogo />
           </a>
 
-          {/* Desktop Single-Page Nav */}
-          <nav className="hidden md:flex items-center gap-7">
-            {navItems.map((item) => {
-              const isActive = activeSection === item.targetId;
-              return (
-                <a
-                  key={item.name}
-                  href={`#${item.targetId}`}
-                  aria-current={isActive ? "location" : undefined}
-                  className={`text-sm font-medium transition-colors duration-200 tracking-wide font-space cursor-pointer flex items-center gap-1.5 ${
-                    isActive
-                      ? "text-[#E10600] font-semibold"
-                      : "text-[#C0C0C0] hover:text-white"
-                  }`}
-                >
-                  {isActive && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#E10600]" />
-                  )}
-                  <span>{item.name}</span>
-                </a>
-              );
-            })}
-          </nav>
-
-          {/* Right: LinkedIn + mobile menu */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
             <a
               href="https://github.com/SameedIrfan7"
               target="_blank"
@@ -112,9 +52,7 @@ const Navbar = () => {
           </div>
         </div>
       </div>
-
     </header>
-  );
-};
+);
 
 export default Navbar;

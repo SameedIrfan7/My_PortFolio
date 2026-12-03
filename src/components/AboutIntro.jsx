@@ -31,7 +31,7 @@ export default function AboutIntro() {
       <div className="intro-copy">
         <p className="intro-label" data-rise>About / Sameed Irfan</p>
         <h2 aria-label="Software that makes work simpler">
-          {['Software that', 'makes work', 'simpler.'].map((line, i) => <span className="intro-line" key={line}><span data-rise style={{ '--rise-delay': `${i * 90}ms` }}>{line}</span></span>)}
+          {['Software that', 'makes work', 'simpler.'].map((line, i) => <span className="intro-line" key={line}><span>{line}</span>{i < 2 ? ' ' : null}</span>)}
         </h2>
         <p data-rise>I turn repetitive operations into software that runs itself. At <strong>Cognizant</strong>, I build automation, data pipelines, and full-stack tools for enterprise teams.</p>
       </div>
