@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { projects } from "../constants";
 import "./ProjectRail.css";
 
@@ -36,6 +36,9 @@ function ProjectPanel({ project, index, style }) {
 export default function SelectedProjects() {
   const [filter, setFilter] = useState('All');
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
+  const [dragRotation, setDragRotation] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const dragStart = useRef(null);
   useEffect(() => {
     const updateViewportWidth = () => setViewportWidth(window.innerWidth);
     window.addEventListener('resize', updateViewportWidth);
@@ -50,11 +53,40 @@ export default function SelectedProjects() {
   const orbitRadius = visible.length > 2
     ? Math.round(cardWidth / (2 * Math.tan(Math.PI / visible.length)))
     : visible.length === 2 ? Math.round(cardWidth * .85) : 0;
+  const startDrag = event => {
+    if (window.innerWidth <= 760
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      || event.button !== 0
+      || event.target.closest('a,button,summary')) return;
+    dragStart.current = { x: event.clientX, rotation: dragRotation };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const moveDrag = event => {
+    if (!dragStart.current) return;
+    const distance = event.clientX - dragStart.current.x;
+    if (Math.abs(distance) < 5) return;
+    event.preventDefault();
+    setDragging(true);
+    setDragRotation(dragStart.current.rotation + distance * .45);
+  };
+  const endDrag = () => {
+    dragStart.current = null;
+    setDragging(false);
+  };
 
   return <section id="projects" className="selected-work">
     <div className="work-heading"><div><span className="work-kicker">A selection of what I build</span><h2>Selected<br/><span>work.</span></h2></div><p>Products people use.<br/>Systems that save time.<br/>Ideas brought to life.</p></div>
     <div className="work-filters" aria-label="Filter projects">{['All', 'Live apps', 'Data & operations', 'AI & ML'].map(name => <button key={name} aria-pressed={filter === name} onClick={() => setFilter(name)}>{name}</button>)}<span aria-live="polite">{visible.length} projects</span></div>
-    <div className="project-orbit-stage" role="region" aria-label="Selected projects rotating carousel">
+    <div
+      className={`project-orbit-stage${dragging ? ' is-dragging' : ''}`}
+      role="region"
+      aria-label="Selected projects. Swipe or drag to rotate the gallery."
+      onPointerDown={startDrag}
+      onPointerMove={moveDrag}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+    >
+      <div className="project-orbit-drag" style={{ '--drag-rotation': `${dragRotation}deg` }}>
       <div key={filter} className={`project-orbit-ring${visible.length < 2 ? ' is-static' : ''}`}>
         {visible.map((project, index) => (
           <ProjectPanel
@@ -67,6 +99,7 @@ export default function SelectedProjects() {
             }}
           />
         ))}
+      </div>
       </div>
     </div>
   </section>;
