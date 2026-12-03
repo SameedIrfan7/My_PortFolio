@@ -1,0 +1,27 @@
+/* Open editorial rail: content carries the hierarchy, not nested cards. */
+#projects.selected-work{font-family:Inter,Arial,sans-serif;padding-top:72px}
+#projects .work-heading{padding-bottom:28px;align-items:end}
+#projects .work-heading h2{font-size:clamp(48px,7vw,90px);font-weight:400;letter-spacing:-.06em;line-height:1;margin:0}
+#projects .work-heading h2 br{display:none}#projects .work-heading h2 span{color:inherit;margin-left:.18em}
+#projects .work-heading>p{font-size:14px;max-width:230px}#projects .work-heading .work-kicker{display:none}
+#projects .work-filters{gap:24px;padding-top:20px;margin-bottom:20px}
+#projects .work-filters button{padding:6px 0;border:0;border-bottom:1px solid transparent;border-radius:0;background:none;color:#999;font:400 14px/1.5 Inter,sans-serif}
+#projects .work-filters button[aria-pressed=true]{color:#eee;border-bottom-color:#eee;background:none}
+#projects .work-filters>span{font:400 12px/1.5 Inter,sans-serif}
+#projects .project-carousel-controls{font:400 12px/1.5 Inter,sans-serif;margin:0 0 16px;color:#aaa}
+#projects .project-carousel-controls button{border:0;border-radius:0;width:44px;height:44px;font:400 20px/1 Inter,sans-serif}
+#projects .project-carousel-controls button:hover{background:#292929}
+#projects .work-grid.project-carousel{gap:20px;padding:0 0 24px;align-items:stretch;scroll-padding:0}
+#projects .work-grid.project-carousel .work-panel{flex-basis:calc(68% - 20px);border:0;border-top:1px solid #484848;border-radius:0;background:transparent;padding:24px 24px 0 0;gap:20px;min-width:0}
+#projects .work-grid.project-carousel .work-art{height:56px;min-height:56px;background:none;border-radius:0;justify-content:start;gap:16px;transform:none!important}
+#projects .work-grid.project-carousel .work-art img{width:40px;height:40px;transform:none;object-fit:contain}
+#projects .work-grid.project-carousel .work-category{position:static;font:400 13px/1.4 Inter,sans-serif;color:#aaa}
+#projects .work-grid.project-carousel .work-number{position:static;order:2;margin-left:auto;font:400 13px/1.4 Inter,sans-serif;color:#777}
+#projects .work-grid.project-carousel .work-copy{flex:1}
+#projects .work-grid.project-carousel .work-copy h3{font:400 clamp(30px,3.4vw,48px)/1.08 Inter,sans-serif;letter-spacing:-.045em;margin:0 0 16px}
+#projects .work-grid.project-carousel .work-outcome{font:400 16px/1.6 Inter,sans-serif;color:#b8b8b8;max-width:43ch;margin:0 0 12px}
+#projects .work-grid.project-carousel .work-details{font-family:Inter,sans-serif}#projects .work-details summary{font-size:13px;padding:8px 0}
+#projects .work-grid.project-carousel .work-stack{font:400 12px/1.6 Inter,sans-serif;gap:8px 16px;margin-top:16px;color:#858585}
+#projects .work-grid.project-carousel .work-links{margin-top:auto;padding-top:24px;gap:28px}
+#projects .work-grid.project-carousel .work-links a{font:400 14px/1.4 Inter,sans-serif;color:#eee;padding-bottom:8px;border-bottom:1px solid #555}
+@media(max-width:760px){#projects.selected-work{padding-top:48px}#projects .work-heading{gap:16px}#projects .work-heading>p{max-width:100%}#projects .work-heading>p br{display:none}#projects .work-filters{gap:12px 20px}#projects .work-filters>span{display:none}#projects .work-grid.project-carousel .work-panel{flex-basis:92%;padding-right:20px}#projects .work-grid.project-carousel .work-copy h3{font-size:34px}#projects .work-grid.project-carousel .work-outcome{font-size:15px}#projects .project-carousel-controls>div{gap:4px}}

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import MorphMenu from "./MorphMenu";
 import SiLogo from "../assets/images/SiLogo";
 
 const navItems = [
@@ -15,11 +16,10 @@ const LinkedInIcon = () => (
 );
 
 const Navbar = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
   const [activeSection, setActiveSection] = useState("home");
 
-  const toggleMenu = () => setIsMenuOpen((prev) => !prev);
-  const closeMenu = () => setIsMenuOpen(false);
+
 
   // Track active section on scroll
   useEffect(() => {
@@ -28,7 +28,7 @@ const Navbar = () => {
       const sections = ["contact", "projects", "about", "home"];
       for (const section of sections) {
         const el = document.getElementById(section);
-        if (el && el.offsetTop <= scrollPos) {
+        if (el && el.getBoundingClientRect().top + window.scrollY <= scrollPos) {
           setActiveSection(section);
           break;
         }
@@ -108,66 +108,11 @@ const Navbar = () => {
               <LinkedInIcon />
             </a>
 
-            <button
-              className="md:hidden flex flex-col justify-center items-center w-8 h-8 gap-1.5 focus:outline-none"
-              onClick={toggleMenu}
-              aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={isMenuOpen}
-            >
-              <span
-                className={`block h-0.5 w-6 bg-slate-300 transition-all duration-300 ${
-                  isMenuOpen ? "rotate-45 translate-y-2" : ""
-                }`}
-              />
-              <span
-                className={`block h-0.5 w-6 bg-slate-300 transition-all duration-300 ${
-                  isMenuOpen ? "opacity-0 scale-x-0" : ""
-                }`}
-              />
-              <span
-                className={`block h-0.5 w-6 bg-slate-300 transition-all duration-300 ${
-                  isMenuOpen ? "-rotate-45 -translate-y-2" : ""
-                }`}
-              />
-            </button>
+            <MorphMenu />
           </div>
         </div>
       </div>
 
-      {/* Mobile Dropdown */}
-      <div
-        className={`md:hidden overflow-hidden transition-all duration-300 ${
-          isMenuOpen ? "max-h-80 opacity-100" : "max-h-0 opacity-0"
-        }`}
-        style={{
-          background: "rgba(24, 24, 24, 0.98)",
-          borderTop: isMenuOpen ? "1px solid rgba(225, 6, 0, 0.2)" : "none",
-        }}
-      >
-        <nav className="flex flex-col px-6 py-4 gap-4">
-          {navItems.map((item) => {
-            const isActive = activeSection === item.targetId;
-            return (
-              <a
-                key={item.name}
-                href={`#${item.targetId}`}
-                onClick={closeMenu}
-                aria-current={isActive ? "location" : undefined}
-                className={`text-left text-sm font-medium transition-colors duration-200 tracking-wide font-space flex items-center gap-2 ${
-                  isActive
-                    ? "text-[#E10600] font-semibold"
-                    : "text-[#C0C0C0] hover:text-white"
-                }`}
-              >
-                {isActive && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#E10600]" />
-                )}
-                <span>{item.name}</span>
-              </a>
-            );
-          })}
-        </nav>
-      </div>
     </header>
   );
 };

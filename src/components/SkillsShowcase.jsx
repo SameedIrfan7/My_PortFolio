@@ -1,5 +1,5 @@
 import { skills } from "../constants";
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 
 const allTools = [...skills,
   { name: 'Google Apps Script', type: 'Workspace automation', mark: 'GAS' },
@@ -10,40 +10,31 @@ const allTools = [...skills,
 ];
 
 export default function SkillsShowcase() {
-  const grid = useRef(null);
-  useEffect(() => {
-    if (!window.matchMedia('(pointer: coarse)').matches) return;
-    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-      entry.target.classList.toggle('liquid-active', entry.isIntersecting);
-    }), { rootMargin: '-35% 0px -35% 0px', threshold: 0 });
-    grid.current.querySelectorAll('.skill-cell').forEach(node => observer.observe(node));
-    return () => observer.disconnect();
-  }, []);
+  const press = useRef(null);
   const activate = event => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const bounds = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty('--pointer-x', `${event.clientX - bounds.left}px`);
-    event.currentTarget.style.setProperty('--pointer-y', `${event.clientY - bounds.top}px`);
-    event.currentTarget.classList.add('liquid-active');
-    event.currentTarget.getAnimations().forEach(animation => animation.cancel());
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      event.currentTarget.querySelector('.skill-cell-glow').animate([
-        { clipPath: 'circle(0% at var(--pointer-x) var(--pointer-y))', opacity: 0 },
-        { clipPath: 'circle(80% at var(--pointer-x) var(--pointer-y))', opacity: 1, offset: .65 },
-        { clipPath: 'circle(110% at var(--pointer-x) var(--pointer-y))', opacity: 1 },
-      ], { duration: 700, easing: 'cubic-bezier(.16,1,.3,1)' });
-    }
+    const ripple = event.currentTarget.querySelector('.tool-ripple');
+    ripple.style.left = `${event.clientX - bounds.left}px`;
+    ripple.style.top = `${event.clientY - bounds.top}px`;
+    ripple.getAnimations().forEach(animation => animation.cancel());
+    ripple.animate([
+      { transform: 'translate(-50%, -50%) scale(.15)', opacity: 0 },
+      { transform: 'translate(-50%, -50%) scale(.65)', opacity: .16, offset: .25 },
+      { transform: 'translate(-50%, -50%) scale(1.2)', opacity: 0 },
+    ], { duration: 650, easing: 'cubic-bezier(.16,1,.3,1)' });
   };
-  return <div className="skills-showcase" ref={grid}>
+  return <div className="skills-showcase">
     {allTools.map((skill) => <div className="skill-cell" key={skill.name}
-      onPointerDown={activate}
-      onPointerEnter={activate}
-      onPointerLeave={event => event.currentTarget.classList.remove('liquid-active')}
-      onPointerMove={(event) => {
-        const bounds = event.currentTarget.getBoundingClientRect();
-        event.currentTarget.style.setProperty("--pointer-x", `${event.clientX - bounds.left}px`);
-        event.currentTarget.style.setProperty("--pointer-y", `${event.clientY - bounds.top}px`);
+      onPointerDown={event => { press.current = { x: event.clientX, y: event.clientY, id: event.pointerId }; }}
+      onPointerEnter={event => { if (event.pointerType === 'mouse') activate(event); }}
+      onPointerCancel={() => { press.current = null; }}
+      onPointerUp={event => {
+        const start = press.current;
+        press.current = null;
+        if (start?.id === event.pointerId && Math.hypot(event.clientX - start.x, event.clientY - start.y) < 12) activate(event);
       }}>
-      <div className="skill-cell-glow" aria-hidden="true"><i/><i/><i/><i/><i/></div>
+      <i className="tool-ripple" aria-hidden="true" style={{ position: 'absolute', width: 120, height: 120, borderRadius: '44% 56% 62% 38%', background: 'currentColor', opacity: 0, pointerEvents: 'none', zIndex: 0 }} />
       {skill.imageUrl ? <img src={skill.imageUrl} alt="" /> : <b className="tool-lettermark" aria-hidden="true">{skill.mark}</b>}
       <span>{skill.name}</span>
       <small>{skill.type}</small>

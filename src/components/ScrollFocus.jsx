@@ -25,7 +25,7 @@ export default function ScrollFocus() {
       });
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(render); };
-    const collect = () => { clear(); nodes = Array.from(document.querySelectorAll(selector)).filter(node => !node.closest('.professional-experience, .credential-stage')); schedule(); };
+    const collect = () => { clear(); nodes = Array.from(document.querySelectorAll(selector)).filter(node => !node.closest('.professional-experience, .credential-stage, .about-composition')); schedule(); };
     const observer = new MutationObserver(collect);
     observer.observe(document.querySelector('main') || document.body, { childList: true, subtree: true });
     collect();

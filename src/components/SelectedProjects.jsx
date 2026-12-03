@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { projects } from "../constants";
+import "./ProjectRail.css";
 
 function ProjectPanel({ project, index }) {
   const ref = useRef(null);
@@ -97,7 +98,7 @@ export default function SelectedProjects() {
   return <section id="projects" className="selected-work">
     <div className="work-heading"><div><span className="work-kicker">A selection of what I build</span><h2>Selected<br/><span>work.</span></h2></div><p>Products people use.<br/>Systems that save time.<br/>Ideas brought to life.</p></div>
     <div className="work-filters" aria-label="Filter projects">{['All','Live apps','Data & operations','AI & ML'].map(name=><button key={name} aria-pressed={filter===name} onClick={()=>setFilter(name)}>{name}</button>)}<span aria-live="polite">{visible.length} projects</span></div>
-    <div className="project-carousel-controls"><span>Swipe to explore <span aria-hidden="true">↔</span></span><div><span>{Math.min(position + 1, visible.length)} / {visible.length}</span><button type="button" onClick={()=>setPlaying(value=>!value)} aria-label={playing ? 'Pause automatic slides' : 'Play automatic slides'}>{playing ? 'Ⅱ' : '▶'}</button><button type="button" onClick={()=>move(-1)} aria-label="Previous projects">←</button><button type="button" onClick={()=>move(1)} aria-label="Next projects">→</button></div></div>
+    <div className="project-carousel-controls"><span>Continue exploring <span aria-hidden="true">↔</span></span><div><span>{Math.min(position + 1, visible.length)} / {visible.length}</span><button type="button" onClick={()=>setPlaying(value=>!value)} aria-label={playing ? 'Pause automatic slides' : 'Play automatic slides'}>{playing ? 'Ⅱ' : '▶'}</button><button type="button" onClick={()=>move(-1)} aria-label="Previous projects">←</button><button type="button" onClick={()=>move(1)} aria-label="Next projects">→</button></div></div>
     <div key={filter} ref={rail} className="work-grid project-carousel" role="region" aria-label="Selected projects carousel" tabIndex={0} onPointerEnter={event=>{if(event.pointerType==='mouse')interacting.current=true;}} onPointerLeave={()=>{interacting.current=false;}} onPointerDown={()=>setPlaying(false)} onKeyDown={event=>{if(event.target !== event.currentTarget)return;if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();move(event.key==='ArrowRight'?1:-1);}}} onScroll={event=>{const width=event.currentTarget.querySelector('article')?.getBoundingClientRect().width || 1;setPosition(Math.round(event.currentTarget.scrollLeft/(width+20)));}}>{visible.map((p,index)=><ProjectPanel key={p.name} project={p} index={index}/>)}</div>
   </section>;
 }
